@@ -25,6 +25,7 @@
 📂 **Descarga el programa y la programación del curso:**
 - 📄 [**Programa**](https://sebastianmunozt.github.io/metodoscuanti2/files/programa_2026.pdf) 
 - 📅 [**Programación**](https://sebastianmunozt.github.io/metodoscuanti2/files/programacion_2026.pdf)
+- [**Encuesta 2026: base depurada, libro de códigos y procesamientos iniciales**](#encuesta-de-estudiantes-de-antropología-uah-2026)
 
 ---
 
@@ -59,13 +60,40 @@
 
 
 ---
-### Materiales para encuesta
+## Encuesta de Estudiantes de Antropología UAH 2026
+
+### Base depurada y libro de códigos
+
+Para el análisis del trabajo final, utilicen la **base depurada de 2026** y consulten el libro de códigos antes de seleccionar las variables. La versión disponible contiene **123 casos y 103 variables**, incluidas las variables derivadas y los indicadores de respuesta múltiple.
+
+| Recurso | Contenido | Acceso |
+| :--- | :--- | :--- |
+| **Base depurada para estudiantes** | Datos para el análisis, sin correos ni nombres de encuestadores. | [Descargar Excel](https://raw.githubusercontent.com/sebastianmunozt/metodoscuanti2/main/encuesta/entrega_estudiantes/encuesta-antropologia-2026-estudiantes.xlsx) |
+| **Libro de códigos en PDF** | Nombre de cada variable, pregunta, categorías o rango observado, filtros y reglas de procesamiento. | [Consultar PDF](encuesta/entrega_estudiantes/libro-codigos-2026.pdf) |
+| **Libro de códigos en Excel** | Diccionario de variables, categorías y control de casos. | [Descargar Excel](https://raw.githubusercontent.com/sebastianmunozt/metodoscuanti2/main/encuesta/entrega_estudiantes/libro-codigos-2026.xlsx) |
+
+La depuración excluye a quienes no cursan Antropología y conserva la respuesta más reciente por correo entre los casos elegibles. Las preguntas AO_02–AO_05 corresponden únicamente a quienes declararon participar en apuestas online en AO_01. Las celdas vacías no equivalen a cero; las variables de estado distinguen los vacíos por filtro de las respuestas faltantes.
+
+### Procesamientos iniciales en R y Google Colab
+
+[**Abrir el cuaderno de procesamiento en Google Colab**](https://colab.research.google.com/github/sebastianmunozt/metodoscuanti2/blob/main/encuesta/procesamiento_2026_colab.ipynb) · [Descargar cuaderno .ipynb](https://raw.githubusercontent.com/sebastianmunozt/metodoscuanti2/main/encuesta/procesamiento_2026_colab.ipynb)
+
+El cuaderno comienza con la base ya depurada e incluye la descarga de los datos y de los libros de códigos. Desarrolla tablas y gráficos para:
+
+- **Sociodemográficas:** desde género y edad hasta importancia de métodos cuantitativos, incluidos los intereses profesionales.
+- **Respuestas múltiples:** intereses profesionales (SD_14), participación en organizaciones (AP_03), razones para no participar políticamente (AP_05) y condiciones declaradas de salud mental o neurodesarrollo (SM_02).
+- **Salud mental:** situación declarada en SM_01 y condiciones declaradas en SM_02, sin inferir diagnósticos ni construir un índice clínico.
+
+**Cómo comenzar:** abran el cuaderno, seleccionen **Archivo → Guardar una copia en Drive** y ejecuten las celdas en orden. La primera sección permite descargar la base y el libro de códigos; también pueden subir los archivos manualmente al panel **Archivos** de Colab.
+
+En las respuestas múltiples, los porcentajes se calculan sobre personas con respuesta válida y pueden sumar más de 100%. Las selecciones excesivas, contradictorias y abiertas se mantienen señaladas para revisión: sus resultados son provisionales. En las tablas de contingencia se utilizan **porcentajes por columna**. Las categorías simples del libro de códigos corresponden a los valores observados, no necesariamente a todas las opciones del formulario.
+
+### Instrumentos y materiales de trabajo de campo
 
 - 🔗 [**Encuesta**](https://docs.google.com/forms/d/e/1FAIpQLSc_Bta52uR6XZLrrH4_iC1UteINPVX9XiVwO9mg3QtmDR5bWg/viewform)
 - 🔗 [**Marco-muestral**](https://sebastianmunozt.github.io/metodoscuanti2/clases/trabajo_de_campo/marco-muestral.xlsx)
 - 🔗 [**Carta-encuestadxs**](https://sebastianmunozt.github.io/metodoscuanti2/clases/trabajo_de_campo/carta-encuestadxs.pdf)
 - 🔗 [**Manual-encuestador**](https://sebastianmunozt.github.io/metodoscuanti2/clases/trabajo_de_campo/manual-encuestador_a-2026.pdf)
-
 
 ---
 ### Guías interactivas en R con ChatGPT

@@ -1,0 +1,837 @@
+---
+title: "Encuesta de Estudiantes de Antropología UAH 2026"
+subtitle: "Limpieza y procesamiento gráfico para revisión"
+author: "Métodos Cuantitativos II"
+date: "2 de diciembre de 2026"
+output:
+  html_document:
+    toc: true
+    toc_depth: 3
+    number_sections: true
+    code_folding: show
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(eval = FALSE, echo = TRUE, message = FALSE, warning = TRUE)
+```
+
+# Alcance y modo de revisión
+
+Este documento adapta el procedimiento de `procesamiento.R` de 2025 a la encuesta 2026. Conserva su secuencia: preparación, nombres de variables, revisión de duplicados, selección de casos, retiro de identificadores y procesamiento de variables. Las tablas y gráficos descriptivos sirven para comprobar cada transformación.
+
+**Los bloques no se ejecutan al generar el informe.** Se pueden ejecutar individualmente en RStudio después de revisar sus criterios. No se ha eliminado ningún registro ni se ha sobrescrito la base original. Los bloques posteriores dependen de haber ejecutado los anteriores.
+
+La inspección inicial encontró 133 registros y 59 columnas. Seis correos aparecen dos veces cada uno. Cuatro registros responden que no cursan Antropología. Estos conteos son previos a la depuración y sus grupos pueden superponerse.
+
+Las reglas específicas para personas, errores y categorías de 2025 no se trasladan automáticamente a 2026. El script anterior incluye también análisis, gráficos y bloques posteriores con nombres de otras versiones del cuestionario: aquí se conserva su procedimiento, adaptando las variables al formulario vigente.
+
+# Preparación e importación
+
+Se utilizarán los paquetes principales del script anterior. Los paquetes de presentación y análisis se incorporarán solamente cuando se necesiten.
+
+```{r paquetes}
+# install.packages("pacman") # Ejecutar solo si no está instalado.
+options(repos = c(CRAN = "https://cloud.r-project.org"))
+library(pacman)
+pacman::p_load(tidyverse, openxlsx, janitor)
+options(OutDec = ",")
+```
+
+Abra el proyecto `encuesta_2026.Rproj`. La ruta siguiente permite trabajar tanto desde `encuesta` como desde la raíz de `metodoscuanti2`.
+
+```{r importar}
+archivo <- "encuesta/Encuesta Estudiantes Antropología 2026 (respuestas).xlsx"
+if (!file.exists(archivo)) {
+  archivo <- "Encuesta Estudiantes Antropología 2026 (respuestas).xlsx"
+}
+carpeta_encuesta <- dirname(archivo)
+base_original <- read.xlsx(archivo, detectDates = TRUE)
+# Leer la primera fila como datos conserva los espacios de las preguntas.
+encabezados_originales <- as.character(unlist(read.xlsx(archivo, colNames = FALSE, rows = 1), use.names = FALSE))
+base_antropologia <- base_original
+
+dim(base_original)
+glimpse(base_original)
+names(base_original)
+```
+
+# Limpieza inicial y libro de códigos
+
+## Nombres de variables
+
+Se aplica `clean_names()` como en 2025. En lugar de truncar todos los nombres a diez caracteres, se asignan nombres explícitos para evitar colisiones y conservar el significado de cada pregunta.
+
+La correspondencia siguiente respeta el orden de las 59 columnas del archivo inspeccionado. Se detiene si cambia la estructura del formulario. Antes de utilizarla con otra descarga, se debe comprobar también el orden de las preguntas.
+
+```{r nombres}
+base_antropologia <- clean_names(base_antropologia)
+
+nombres_nuevos <- c(
+  "marca_temp", "mail", "cursa_antropologia", "encuestador",
+  "genero", "edad", "anio_ingreso", "convivencia_residencial", "comuna_residencia",
+  "nacionalidad", "pertenencia_pueblo_originario", "pueblo_originario", "integrantes_hogar",
+  "ingreso_mensual_hogar", "trabajo_jefatura_hogar", "clase_social", "promedio_notas",
+  "intereses_profesionales", "importancia_metodos_cuantitativos",
+  "ap_01", "ap_02", "ap_03",
+  "ap_04", "ap_05",
+  "ao_01", "ao_02", "ao_03", "ao_04",
+  "ao_05", "pi_01", "pi_02",
+  "pi_03", "pi_04", "pi_05", "pi_06",
+  "mt_01", "mt_02", "mt_03", "mt_04",
+  "mt_05", "mt_06", "mt_07",
+  "mt_08", "mt_09", "mt_10",
+  "dp_01", "dp_02a", "dp_02b",
+  "dp_03", "dp_04", "ps_01_estudios", "ps_01_trabajo",
+  "ps_01_entretenimiento", "ps_02", "ps_03",
+  "ps_04", "ps_05", "sm_01", "sm_02"
+)
+
+stopifnot(ncol(base_antropologia) == length(nombres_nuevos))
+stopifnot(!anyDuplicated(nombres_nuevos))
+
+libro_codigos <- data.frame(
+  columna = seq_along(nombres_nuevos),
+  pregunta_original = encabezados_originales,
+  nombre_limpio = names(base_antropologia),
+  nombre_final = nombres_nuevos
+)
+libro_codigos
+names(base_antropologia) <- nombres_nuevos
+base_antropologia$id_caso <- seq_len(nrow(base_antropologia))
+```
+
+Se resuelven así las diferencias de códigos `A0`/`AO`, las dos preguntas `DP_02` y las tres columnas de `PS_01`. Los textos originales permanecen en el libro de códigos.
+
+## Exploración de categorías y tipos
+
+Se revisan las categorías antes de recodificar. No se reemplazan automáticamente todas las respuestas desconocidas por "otro" ni todos los vacíos por cero.
+
+```{r explorar}
+glimpse(base_antropologia)
+colSums(is.na(base_antropologia))
+table(base_antropologia$cursa_antropologia, useNA = "ifany")
+table(base_antropologia$genero, useNA = "ifany")
+table(base_antropologia$nacionalidad, useNA = "ifany")
+table(base_antropologia$edad, useNA = "ifany")
+table(base_antropologia$anio_ingreso, useNA = "ifany")
+```
+
+# Revisión de duplicados y selección de casos
+
+## Correos repetidos
+
+Como en 2025, se normaliza una clave de correo antes de buscar repeticiones. Se conserva el correo original para revisión. La clave cambia mayúsculas a minúsculas y elimina espacios, no modifica las respuestas sustantivas.
+
+```{r duplicados}
+base_antropologia <- base_antropologia %>%
+  mutate(mail_clave = tolower(mail),
+         mail_clave = gsub(" ", "", mail_clave))
+
+duplicados_mail <- base_antropologia %>%
+  filter(!is.na(mail_clave), mail_clave != "") %>%
+  group_by(mail_clave) %>%
+  filter(n() > 1) %>%
+  ungroup() %>%
+  arrange(mail_clave, marca_temp)
+
+duplicados_mail %>%
+  select(mail, marca_temp, cursa_antropologia, encuestador)
+```
+
+La inspección inicial encontró seis direcciones repetidas, cada una con dos respuestas. Sus identificadores deben revisarse en este bloque, sin incorporarlos a la base docente ni a un informe público.
+
+## Selección y conservación de la respuesta más reciente
+
+En 2025 se conservaron las respuestas más recientes por correo y se excluyeron manualmente personas de otras carreras. En 2026 existe una pregunta explícita de pertenencia a la carrera.
+
+**Criterio acordado:** primero seleccionar las respuestas que declaran cursar Antropología y luego conservar la más reciente por correo dentro de ese grupo. Esto evita que una respuesta posterior no elegible reemplace a una elegible, pero cualquier contradicción entre respuestas de una misma persona debe revisarse en `duplicados_mail` antes de aplicar el criterio.
+
+Se debe comprobar el tipo y orden de `marca_temp`. Si dos respuestas del mismo correo tienen la misma fecha máxima, se revisan antes de decidir. No se agrupan como una sola persona los correos vacíos.
+
+```{r propuesta-depuracion}
+class(base_antropologia$marca_temp)
+summary(base_antropologia$marca_temp)
+
+casos_fuera_universo <- base_antropologia %>%
+  filter(cursa_antropologia == "No - no continúe la encuesta")
+
+base_elegible <- base_antropologia %>%
+  filter(cursa_antropologia == "Si - continúe la encuesta")
+
+empates_fecha <- base_elegible %>%
+  filter(!is.na(mail_clave), mail_clave != "") %>%
+  group_by(mail_clave) %>%
+  filter(n() > 1, marca_temp == max(marca_temp, na.rm = TRUE)) %>%
+  filter(n() > 1) %>%
+  ungroup()
+empates_fecha
+
+# Detener y revisar si faltan fechas o existen empates.
+stopifnot(!anyNA(base_elegible$marca_temp), nrow(empates_fecha) == 0)
+
+base_con_mail <- base_elegible %>%
+  filter(!is.na(mail_clave), mail_clave != "") %>%
+  group_by(mail_clave) %>%
+  slice_max(marca_temp, n = 1, with_ties = FALSE) %>%
+  ungroup()
+
+base_sin_mail <- base_elegible %>%
+  filter(is.na(mail_clave) | mail_clave == "")
+
+base_depurada <- bind_rows(base_con_mail, base_sin_mail)
+
+registro_exclusiones <- base_antropologia %>%
+  filter(!id_caso %in% base_depurada$id_caso) %>%
+  mutate(motivo_exclusion = case_when(
+    cursa_antropologia == "No - no continúe la encuesta" ~ "No cursa Antropología",
+    cursa_antropologia == "Si - continúe la encuesta" ~ "Duplicado: se conserva respuesta más reciente",
+    TRUE ~ "Elegibilidad sin confirmar"
+  )) %>%
+  select(id_caso, motivo_exclusion)
+registro_exclusiones %>% count(motivo_exclusion)
+stopifnot(nrow(base_original) == nrow(base_depurada) + nrow(registro_exclusiones))
+
+control_casos <- data.frame(
+  etapa = c("Original", "Declaran cursar Antropología", "Después de duplicados"),
+  casos = c(nrow(base_original), nrow(base_elegible), nrow(base_depurada))
+)
+control_casos
+```
+
+No se anticipa el número final: los cuatro casos fuera del universo y los duplicados pueden superponerse. Las respuestas faltantes o no reconocidas en la pregunta de elegibilidad se revisan por separado.
+
+## Cantidad de casos por encuestador
+
+Se cuenta cada respuesta recibida y cada caso válido y único conservado. Los nombres se utilizan solo para la revisión interna. Las barras muestran los casos finales, después de las exclusiones; la tabla permite comprobar diferencias con la recepción inicial.
+
+```{r encuestadores}
+control_encuestadores <- base_antropologia %>%
+  count(encuestador, name = "Recibidos") %>%
+  left_join(base_depurada %>% count(encuestador, name = "Conservados"),
+            by = "encuestador") %>%
+  mutate(Conservados = replace_na(Conservados, 0L),
+         Excluidos = Recibidos - Conservados) %>%
+  arrange(desc(Conservados))
+control_encuestadores
+
+ggplot(control_encuestadores,
+       aes(x = reorder(encuestador, Conservados), y = Conservados)) +
+  geom_col(fill = "#DDA0DD") +
+  geom_text(aes(label = Conservados), hjust = -0.15) +
+  coord_flip() +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.12))) +
+  theme_minimal() +
+  labs(x = "Encuestador/a", y = "Número de casos válidos y únicos",
+       title = "Casos conservados por encuestador/a",
+       caption = "Fuente: Encuesta de Estudiantes de Antropología UAH, 2026. Uso interno.")
+```
+
+No se unifican nombres de encuestadores por semejanza sin revisar primero las variantes.
+
+## Filtro del bloque de apuestas online
+
+**Criterio acordado:** AO_02–AO_05 se analizan solo cuando AO_01 es “Sí”, incluida la exposición a publicidad. Las respuestas originales se conservan en `base_depurada`. La copia de trabajo asigna `NA` a las preguntas condicionadas si AO_01 no es “Sí”. Una variable adicional distingue “No corresponde por filtro”, “Respuesta faltante” y “Filtro sin respuesta”.
+
+```{r filtro-apuestas}
+base_trabajo <- base_depurada
+control_filtro_apuestas <- list()
+for (variable in c("ao_02", "ao_03", "ao_04", "ao_05")) {
+  original <- base_depurada[[variable]]
+  estado <- case_when(
+    base_depurada$ao_01 == "No" ~ "No corresponde por filtro",
+    base_depurada$ao_01 == "Sí" & (is.na(original) | original == "") ~ "Respuesta faltante",
+    base_depurada$ao_01 == "Sí" ~ "Respuesta registrada",
+    TRUE ~ "Filtro sin respuesta"
+  )
+  control_filtro_apuestas[[variable]] <- data.frame(
+    variable = variable,
+    respuestas_fuera_filtro = sum(base_depurada$ao_01 == "No" &
+                                   !is.na(original) & original != "", na.rm = TRUE)
+  )
+  base_trabajo[[paste0(variable, "_estado")]] <- estado
+  base_trabajo[[variable]][is.na(base_depurada$ao_01) |
+                            base_depurada$ao_01 != "Sí"] <- NA
+}
+bind_rows(control_filtro_apuestas)
+table(base_trabajo$ao_01, useNA = "ifany")
+```
+
+## Copia para análisis y retiro de identificadores
+
+Se retiran correo, clave, fecha y nombre del encuestador. Se conserva `id_caso` para comprobar transformaciones y un código de encuestador. La retirada de identificadores directos no garantiza anonimato frente a combinaciones poco frecuentes de respuestas.
+
+```{r copia-docente}
+base_docente <- base_trabajo %>%
+  mutate(id_encuestador = match(encuestador, sort(unique(encuestador)))) %>%
+  select(-mail, -mail_clave, -encuestador, -marca_temp)
+```
+
+# Procesamiento sociodemográfico
+
+Se conserva la variable original y se crean variables terminadas en `_r`, como en el procedimiento de 2025.
+
+## Edad e ingreso a la carrera
+
+Se proponen los mismos grupos de edad de 2025. Primero se comprueba que los valores sean numéricos y plausibles; las edades mayores no se eliminan por ser poco frecuentes.
+
+```{r edad-ingreso}
+table(base_docente$edad, useNA = "ifany")
+table(base_docente$anio_ingreso, useNA = "ifany")
+
+base_docente <- base_docente %>%
+  mutate(
+    edad = as.numeric(edad),
+    anio_ingreso = as.numeric(anio_ingreso),
+    edad_r = case_when(
+      between(edad, 18, 20) ~ "18-20",
+      between(edad, 21, 23) ~ "21-23",
+      between(edad, 24, 29) ~ "24-29",
+      edad >= 30 ~ "30 y más",
+      TRUE ~ NA_character_
+    ),
+    ingreso_pandemia = case_when(
+      anio_ingreso <= 2019 ~ "Pre-pandemia",
+      anio_ingreso %in% c(2020, 2021) ~ "Pandemia",
+      anio_ingreso >= 2022 ~ "Post-pandemia",
+      TRUE ~ NA_character_
+    )
+  )
+
+table(base_docente$edad_r, useNA = "ifany")
+table(base_docente$ingreso_pandemia, useNA = "ifany")
+```
+
+La clasificación del ingreso es una agrupación histórica del año de entrada, no una medición de exposición individual a la pandemia.
+
+## Nacionalidad
+
+Se mantiene la sintaxis del script de referencia: quitar tildes, pasar a minúsculas y sustituir espacios por guiones bajos. La inspección inicial muestra "Chilena", "Peruana" y "colombiana". Se comprobarán de nuevo las categorías después de seleccionar los casos.
+
+```{r nacionalidad}
+table(base_docente$nacionalidad, useNA = "ifany")
+
+base_docente <- base_docente %>%
+  mutate(
+    nacionalidad_limpia = stringi::stri_trans_general(nacionalidad, "Latin-ASCII"),
+    nacionalidad_limpia = tolower(nacionalidad_limpia),
+    nacionalidad_limpia = gsub(" ", "_", nacionalidad_limpia),
+    nacionalidad_r = case_when(
+      nacionalidad_limpia == "chilena" ~ "Chilena",
+      nacionalidad_limpia %in% c("peruana", "colombiana") ~ "Otra nacionalidad",
+      TRUE ~ nacionalidad_limpia
+    )
+  )
+
+table(base_docente$nacionalidad_r, useNA = "ifany")
+```
+
+## Género, residencia, pueblo originario y clase social
+
+Se replicará la revisión de categorías y su eventual agrupación, pero las equivalencias se definirán a partir de las respuestas de 2026. No se infiere identidad cisgénero a partir de respuestas como "Hombre" o "Mujer" si la persona no lo especificó. Los faltantes tampoco se clasificarán automáticamente como diversidad de género.
+
+```{r categorias-sociodemograficas}
+table(base_docente$genero, useNA = "ifany")
+table(base_docente$convivencia_residencial, useNA = "ifany")
+table(base_docente$comuna_residencia, useNA = "ifany")
+table(base_docente$pertenencia_pueblo_originario, useNA = "ifany")
+table(base_docente$pueblo_originario, useNA = "ifany")
+table(base_docente$clase_social, useNA = "ifany")
+```
+
+Quedan para revisión las agrupaciones de género, comunas y clase social. Una agrupación de comunas por distancia requiere justificar el criterio y no representa tiempos reales de viaje. Las variables de educación parental del script antiguo no existen en este cuestionario.
+
+## Hogar, ingresos y notas
+
+Los ingresos y las notas están recogidos en intervalos. Se pueden ordenar como categorías; no se convertirán directamente en ingresos o promedios exactos. "No tengo conocimiento" se distingue de cero ingresos. Un eventual cálculo de ingreso por persona necesitaría supuestos sobre los intervalos abiertos y se trataría como estimación.
+
+```{r hogar-ingresos-notas}
+table(base_docente$integrantes_hogar, useNA = "ifany")
+table(base_docente$ingreso_mensual_hogar, useNA = "ifany")
+table(base_docente$trabajo_jefatura_hogar, useNA = "ifany")
+table(base_docente$promedio_notas, useNA = "ifany")
+table(base_docente$importancia_metodos_cuantitativos, useNA = "ifany")
+```
+
+
+# Gráficos sociodemográficos
+
+Se elaboran tablas y barras horizontales para todas las preguntas sociodemográficas hasta importancia de métodos cuantitativos. Intereses profesionales se representa en la sección de respuestas múltiples. Se conserva el género declarado, sin inferir identidad cisgénero. Las respuestas válidas forman el denominador; los faltantes se indican en cada gráfico. Los datos numéricos se ordenan de menor a mayor y las categorías sin orden se presentan por frecuencia.
+
+```{r funciones-graficos}
+# La función evita repetir el mismo código para cada pregunta.
+grafico_categorias <- function(datos, variable, titulo, niveles = NULL) {
+  x <- datos[[variable]]
+  valido <- !is.na(x) & as.character(x) != ""
+  n_valido <- sum(valido)
+  if (n_valido == 0) {
+    cat("Sin respuestas válidas:", variable, "\n")
+    return(invisible(NULL))
+  }
+  tabla <- data.frame(Categoria = as.character(x[valido])) %>%
+    count(Categoria, name = "Frecuencia") %>%
+    mutate(Porcentaje = Frecuencia / n_valido * 100)
+  if (is.null(niveles)) {
+    if (is.numeric(x)) niveles <- as.character(sort(unique(x[valido])))
+    else niveles <- tabla$Categoria[order(tabla$Frecuencia)]
+  } else {
+    # No perder respuestas inesperadas por convertirlas en NA de factor.
+    niveles <- unique(c(niveles, setdiff(tabla$Categoria, niveles)))
+  }
+  tabla$Categoria <- factor(tabla$Categoria, levels = niveles)
+  print(tabla)
+  print(ggplot(tabla, aes(x = Categoria, y = Porcentaje)) +
+    geom_col(fill = "#DDA0DD") +
+    geom_text(aes(label = paste0(round(Porcentaje, 1), "%")), hjust = -0.1) +
+    coord_flip() +
+    scale_x_discrete(labels = function(x) stringr::str_wrap(x, 55)) +
+    scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+    theme_minimal() +
+    labs(x = NULL, y = "Porcentaje de respuestas válidas", title = titulo,
+         subtitle = paste("Respuestas válidas:", n_valido, "| Faltantes:", sum(!valido)),
+         caption = "Fuente: Encuesta de Estudiantes de Antropología UAH, 2026."))
+  invisible(tabla)
+}
+```
+
+```{r graficos-sociodemograficos, fig.width=10, fig.height=7, results='markup'}
+titulos_sd <- c(
+  genero = "Identidad de género declarada",
+  edad = "Distribución del estudiantado según edad",
+  anio_ingreso = "Año de ingreso a la carrera de Antropología",
+  convivencia_residencial = "Convivencia residencial durante el semestre",
+  comuna_residencia = "Comuna de residencia del estudiantado",
+  nacionalidad = "Nacionalidad declarada",
+  pertenencia_pueblo_originario = "Pertenencia declarada a un pueblo originario",
+  pueblo_originario = "Pueblo originario declarado",
+  integrantes_hogar = "Número de integrantes del hogar",
+  ingreso_mensual_hogar = "Ingreso mensual líquido del hogar",
+  trabajo_jefatura_hogar = "Trabajo de la jefatura del hogar durante la semana anterior",
+  clase_social = "Clase social de pertenencia declarada",
+  promedio_notas = "Promedio de notas del semestre anterior",
+  importancia_metodos_cuantitativos = "Importancia de los métodos cuantitativos en la formación"
+)
+
+ordenes <- list(
+  clase_social = c("Clase baja", "Clase media baja", "Clase media", "Clase media alta", "Clase alta"),
+  importancia_metodos_cuantitativos = c("Nada importante", "Poco importante", "Moderadamente importante", "Muy importante"),
+  ingreso_mensual_hogar = c("Menos de $300.000", "Entre $300.001 y $600.000",
+    "Entre $600.001 y $1.000.000", "Entre $1.000.001 y $1.500.000",
+    "Entre $1.500.001 y $2.000.000", "Entre $2.000.001 y $3.000.000",
+    "Más de $3.000.000", "No tengo conocimiento"),
+  promedio_notas = c("De 4,0 a menos de 4,5", "De 4,5 a menos de 5,0",
+    "De 5,0 a menos de 5,5", "De 5,5 a menos de 6", "De 6 a menos de 6,5", "De 6,5 a 7")
+)
+
+for (variable in names(titulos_sd)) {
+  datos_grafico <- base_docente
+  if (variable == "pueblo_originario") {
+    # Este gráfico corresponde a quienes declaran pertenencia.
+    datos_grafico <- base_docente %>%
+      filter(grepl("^s[ií]", tolower(pertenencia_pueblo_originario)))
+  }
+  grafico_categorias(datos_grafico, variable, titulos_sd[[variable]], ordenes[[variable]])
+}
+```
+
+# Respuestas múltiples
+
+Se procesan cuatro preguntas: intereses profesionales (SD_14), AP_03, AP_05 y SM_02. Se conserva cada respuesta original y se crean indicadores por alternativa. `1` significa seleccionada, `0` no seleccionada dentro de una respuesta válida y `NA` falta de respuesta. “Ninguna”, “No he sido diagnosticado” y “Prefiero no responder” se conservan como opciones explícitas, no como diagnósticos ni participación.
+
+No se divide el texto por cada coma: varias alternativas contienen comas internas. Se identifican los textos completos del catálogo. El texto restante se conserva para revisión y se marca como “Otra respuesta”, sin asignarlo automáticamente a una categoría sustantiva. Un texto compuesto solamente por puntuación no se considera respuesta válida.
+
+Las selecciones que exceden el máximo o combinan una opción excluyente con otras se **marcan para revisión**, se conservan y se incluyen provisionalmente tal como fueron declaradas. No se recortan selecciones ni se elimina “Ninguna” silenciosamente. Los gráficos indican este carácter provisional.
+
+```{r catalogos-multiples}
+catalogos <- list(
+  intereses_profesionales = c(
+    "Gestión pública y políticas públicas (ministerios, municipalidades, servicios públicos, etc.).",
+    "Docencia universitaria.",
+    "Investigación académica (universidades o centros de investigación).",
+    "Desarrollo social y trabajo comunitario (ONG, fundaciones, organizaciones sociales, etc.)",
+    "Patrimonio cultural, museos y gestión cultural",
+    "Consultoría e investigación aplicada (estudios sociales, ambientales, evaluación de proyectos, etc.).",
+    "Investigación en empresas privadas (estudios de mercado, experiencia de usuarios, etc.).",
+    "Cooperación internacional y organismos internacionales.",
+    "Aún no tengo claridad sobre mi futuro profesional.",
+    "No tengo interés en desempeñarme profesionalmente en Antropología."
+  ),
+  ap_03 = c("Centro de estudiantes de la carrera o facultad",
+    "Colectivo político estudiantil", "Organización territorial o social (vecinal, territorial, etc)",
+    "Partido político", "Ninguna"),
+  ap_05 = c("Falta de interés en la política", "Desconfianza en las instituciones políticas",
+    "Falta de tiempo", "No poseo suficiente información sobre el tema",
+    "Considero que mi participación no generaría cambios", "No tengo una razón para no participar"),
+  sm_02 = c("Trastorno de ansiedad.", "Depresión u otro trastorno depresivo.",
+    "Trastorno por déficit de atención e hiperactividad (TDAH).",
+    "Trastorno del espectro autista (TEA).",
+    "Trastorno relacionado con experiencias traumáticas (por ejemplo, estrés postraumático).",
+    "Trastorno bipolar", "Trastorno obsesivo-compulsivo (TOC) o relacionado",
+    "Trastorno de la conducta alimentaria", "Trastorno de personalidad.",
+    "Trastorno por consumo de alcohol u otras sustancia",
+    "No he sido diagnosticado (no marque más alternativas)", "Prefiero no responder")
+)
+```
+
+```{r procesar-multiples}
+procesar_multiple <- function(datos, variable, opciones, maximo = Inf, excluyentes = character()) {
+  x <- as.character(datos[[variable]])
+  valido <- !is.na(x) & grepl("[[:alnum:]]", x)
+  resto <- ifelse(is.na(x), "", x)
+  indicadores <- data.frame(id_caso = datos$id_caso)
+  for (j in seq_along(opciones)) {
+    nombre <- paste0(variable, "_", sprintf("%02d", j))
+    indicadores[[nombre]] <- ifelse(valido,
+      as.integer(grepl(opciones[j], x, fixed = TRUE)), NA_integer_)
+    resto <- gsub(opciones[j], "", resto, fixed = TRUE)
+  }
+  otra <- valido & grepl("[[:alnum:]]", resto)
+  indicadores[[paste0(variable, "_otra")]] <- ifelse(valido, as.integer(otra), NA_integer_)
+  matriz <- as.matrix(indicadores[, -1, drop = FALSE])
+  seleccionadas <- rowSums(matriz, na.rm = TRUE)
+  exclusiva <- rep(FALSE, length(x))
+  for (opcion in excluyentes) exclusiva <- exclusiva | grepl(opcion, x, fixed = TRUE)
+  exclusiva[is.na(exclusiva)] <- FALSE
+  conflicto <- exclusiva & seleccionadas > 1
+  revision <- data.frame(id_caso = datos$id_caso, variable = variable,
+    respuesta_original = x, texto_por_revisar = resto,
+    numero_opciones = seleccionadas, supera_maximo = seleccionadas > maximo,
+    combinacion_excluyente = conflicto, otra_respuesta = otra)
+  revision <- revision[revision$supera_maximo | conflicto | otra, ]
+  n_valido <- sum(valido)
+  tabla <- data.frame(Alternativa = c(opciones, "Otra respuesta (pendiente de clasificación)"),
+    Frecuencia = colSums(matriz, na.rm = TRUE),
+    Denominador = n_valido,
+    Porcentaje = if (n_valido > 0) colSums(matriz, na.rm = TRUE) / n_valido * 100 else NA_real_)
+  diccionario <- data.frame(variable_origen = variable,
+    indicador = names(indicadores)[-1], alternativa = tabla$Alternativa)
+  list(indicadores = indicadores, tabla = tabla, revision = revision,
+       diccionario = diccionario, faltantes = sum(!valido))
+}
+
+multiples <- list(
+  intereses_profesionales = procesar_multiple(base_docente, "intereses_profesionales",
+    catalogos$intereses_profesionales, maximo = 3,
+    excluyentes = tail(catalogos$intereses_profesionales, 2)),
+  ap_03 = procesar_multiple(base_docente, "ap_03", catalogos$ap_03, excluyentes = "Ninguna"),
+  ap_05 = procesar_multiple(base_docente, "ap_05", catalogos$ap_05,
+    excluyentes = "No tengo una razón para no participar"),
+  sm_02 = procesar_multiple(base_docente, "sm_02", catalogos$sm_02, maximo = 2,
+    excluyentes = tail(catalogos$sm_02, 2))
+)
+revision_multiples <- bind_rows(lapply(multiples, function(x) x$revision))
+revision_multiples
+
+for (resultado_multiple in multiples) {
+  base_docente <- left_join(base_docente, resultado_multiple$indicadores, by = "id_caso")
+}
+diccionario_multiples <- bind_rows(lapply(multiples, function(x) x$diccionario))
+```
+
+El denominador es el número de personas con respuesta válida en cada pregunta; se muestra expresamente en las tablas y gráficos. En SM_02 se utiliza a todas las personas que respondieron, incluidas las opciones de ausencia de diagnóstico y preferencia de no responder. No equivale a un porcentaje entre personas diagnosticadas. Se revisa además la coherencia con SM_01, sin cambiar automáticamente las respuestas.
+
+```{r funcion-grafico-multiple}
+grafico_multiple <- function(resultado, titulo) {
+  tabla <- resultado$tabla
+  print(tabla)
+  print(ggplot(tabla, aes(x = reorder(Alternativa, Porcentaje), y = Porcentaje)) +
+    geom_col(fill = "#DDA0DD") +
+    geom_text(aes(label = paste0(round(Porcentaje, 1), "%")), hjust = -0.1) +
+    coord_flip() +
+    scale_x_discrete(labels = function(x) stringr::str_wrap(x, 60)) +
+    scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+    theme_minimal() +
+    labs(x = NULL, y = "Porcentaje de personas con respuesta válida", title = titulo,
+      subtitle = paste("Base:", tabla$Denominador[1], "personas | Faltantes:", resultado$faltantes),
+      caption = paste("Fuente: Encuesta de Estudiantes de Antropología UAH, 2026.",
+        "Respuesta múltiple: los porcentajes pueden superar 100% en conjunto.",
+        "Resultados provisionales; revisar inconsistencias y respuestas abiertas.", sep = "\n")))
+}
+```
+
+```{r graficos-multiples, fig.width=12, fig.height=9}
+grafico_multiple(multiples$intereses_profesionales, "Ámbitos de interés profesional del estudiantado")
+grafico_multiple(multiples$ap_03, "Participación declarada en organizaciones")
+grafico_multiple(multiples$ap_05, "Razones declaradas para no participar en actividades políticas")
+```
+
+# Salud mental y neurodesarrollo
+
+SM_01 representa situaciones declaradas: diagnóstico, sospecha, ambas situaciones, ausencia y preferencia de no responder. Se conserva el texto original sin asimilar sospecha a diagnóstico. SM_02 se procesa una sola vez, como respuesta múltiple, y su gráfico se presenta aquí. No se construye un índice ni se infieren diagnósticos a partir de otras respuestas.
+
+```{r graficos-salud-mental, fig.width=12, fig.height=10}
+grafico_categorias(base_docente, "sm_01",
+  "Situación declarada respecto de salud mental y neurodesarrollo")
+grafico_multiple(multiples$sm_02,
+  "Condiciones de salud mental o neurodesarrollo declaradas en SM_02")
+
+# Comprobación para revisión, sin recodificación automática.
+with(base_docente, table(sm_01, sm_02, useNA = "ifany"))
+```
+
+Las respuestas abiertas se conservan para revisión, sin reclasificarlas mediante interpretación clínica. La presencia de combinaciones contradictorias o de más de dos selecciones se informa en `revision_multiples`.
+
+# Tablas de contingencia
+
+Se mantienen porcentajes por columna, separados de las frecuencias absolutas. Las pruebas estadísticas, si se incorporan posteriormente, deben utilizar los conteos sin totales.
+
+```{r contingencia}
+tabla_freq <- base_docente %>%
+  filter(!is.na(genero), !is.na(edad_r)) %>%
+  select(genero, edad_r) %>%
+  table(.)
+tabla_freq
+
+tabla_freq %>%
+  prop.table(margin = 2) %>%
+  round(4) * 100
+```
+
+# Pendientes para cerrar la depuración
+
+1. Revisar las respuestas múltiples que superan el límite o combinan opciones excluyentes. No se ha acordado su corrección definitiva.
+2. Clasificar las respuestas abiertas conservadas como “Otra respuesta”, cuando corresponda.
+3. Revisar la coherencia de SM_01 y SM_02 y las posibles variantes de nombres de encuestadores.
+4. Confirmar el orden de las categorías ordinales no incluidas en `ordenes`; agregar sus etiquetas exactas antes de cerrar los gráficos.
+5. Revisar la base y el libro de códigos antes de exportar o compartir.
+
+
+# Entrega para estudiantes: base depurada y libro de códigos
+
+Esta sección genera tres archivos en `entrega_estudiantes`, dentro de la carpeta de la encuesta:
+
+- `encuesta-antropologia-2026-estudiantes.xlsx`: una hoja con los datos depurados.
+- `libro-codigos-2026.xlsx`: preguntas, nombres de variables, tipos, filtros, reglas de derivación y categorías.
+- `libro-codigos-2026.pdf`: versión de consulta del mismo libro de códigos.
+
+Los archivos no contienen correos, nombres de encuestadores ni marcas temporales. Los casos conservan un identificador interno. La base contiene 123 casos con el archivo inspeccionado; los conteos se recalculan si cambia la fuente. Los indicadores de respuestas múltiples son provisionales hasta resolver las inconsistencias señaladas en este informe. Las variables originales se mantienen para permitir revisar las decisiones.
+
+**Alcance de las categorías:** para preguntas simples se documentan los valores observados en la base depurada, no todas las opciones posibles del formulario. Para múltiples se utiliza el catálogo identificado en el procesamiento y se conserva “Otra respuesta” sin atribuirle significado clínico. No se inventan códigos numéricos: si una variable almacena texto, ese texto es su valor. Los indicadores derivados sí utilizan 0 y 1. `NA` se exporta como celda vacía; los estados de AO_02–AO_05 permiten identificar los vacíos por filtro.
+
+La base se considera **depurada en casos, identificadores y filtros**, con recodificaciones documentadas. No se presenta como definitivamente resuelta en todas las respuestas abiertas o contradictorias.
+
+## Construcción del libro de códigos
+
+```{r construir-libro-codigos}
+reglas_derivadas <- c(
+  id_caso = "Número de fila de la respuesta original, sin encabezado. Identificador interno, no ponderador.",
+  id_encuestador = "Código por orden alfabético del encuestador; no se entrega la equivalencia con nombres.",
+  edad_r = "18-20, 21-23, 24-29 y 30 y más; otras edades o faltantes: NA.",
+  ingreso_pandemia = "Año de ingreso hasta 2019: Pre-pandemia; 2020-2021: Pandemia; desde 2022: Post-pandemia.",
+  nacionalidad_limpia = "Nacionalidad sin tildes, en minúsculas y con espacios sustituidos por guion bajo.",
+  nacionalidad_r = "Chilena y otra nacionalidad para las categorías identificadas; se conservan categorías no reconocidas."
+)
+fuentes_derivadas <- c(edad_r = "edad", ingreso_pandemia = "anio_ingreso",
+                       nacionalidad_limpia = "nacionalidad", nacionalidad_r = "nacionalidad")
+
+fichas <- list()
+categorias_libro <- list()
+for (variable in names(base_docente)) {
+  x <- base_docente[[variable]]
+  indice <- match(variable, libro_codigos$nombre_final)
+  origen <- variable
+  pregunta <- if (!is.na(indice)) libro_codigos$pregunta_original[indice] else "Variable derivada"
+  regla <- if (variable %in% names(reglas_derivadas)) reglas_derivadas[[variable]] else "Respuesta original; sin agrupación adicional."
+  filtro <- "Casos elegibles de Antropología; una respuesta por correo."
+  tipo <- if (is.numeric(x)) "Numérica" else "Texto / categoría"
+  indicador <- match(variable, diccionario_multiples$indicador)
+  if (!is.na(indicador)) {
+    origen <- diccionario_multiples$variable_origen[indicador]
+    pregunta <- libro_codigos$pregunta_original[match(origen, libro_codigos$nombre_final)]
+    regla <- paste("Indicador de selección:", diccionario_multiples$alternativa[indicador],
+                   "1 = seleccionada; 0 = no seleccionada en respuesta válida; NA = sin respuesta válida.")
+    tipo <- "Indicador binario de respuesta múltiple"
+  } else if (variable %in% names(fuentes_derivadas)) {
+    origen <- fuentes_derivadas[[variable]]
+    pregunta <- libro_codigos$pregunta_original[match(origen, libro_codigos$nombre_final)]
+  } else if (grepl("^ao_0[2-5]_estado$", variable)) {
+    origen <- sub("_estado$", "", variable)
+    pregunta <- libro_codigos$pregunta_original[match(origen, libro_codigos$nombre_final)]
+    regla <- "Estado del dato: distingue filtro, faltante y respuesta registrada en el original."
+  }
+  if (grepl("^ao_0[2-5]($|_estado$)", variable)) {
+    filtro <- "AO_01 = Sí. Si AO_01 = No: no corresponde; si el filtro falta: sin clasificar."
+  }
+  if (variable == "pueblo_originario") {
+    filtro <- paste(filtro, "Pregunta condicionada a pertenencia a un pueblo originario; revisar coherencia.")
+  }
+  if (variable %in% names(catalogos)) {
+    tipo <- "Respuesta múltiple (texto original)"
+    regla <- "Se conserva el texto original. Analizar las alternativas mediante sus indicadores; revisar excesos, exclusividades y textos abiertos."
+  }
+  if (variable %in% c("id_caso", "id_encuestador")) tipo <- "Identificador interno"
+  faltante <- is.na(x) | as.character(x) == ""
+  fichas[[variable]] <- data.frame(
+    variable = variable, variable_origen = origen,
+    pregunta = gsub("[[:space:]]+", " ", pregunta),
+    tipo = tipo, filtro = filtro, regla = regla,
+    casos = length(x), respuestas_no_vacias = sum(!faltante), faltantes = sum(faltante)
+  )
+  if (variable %in% names(catalogos)) {
+    categorias_libro[[variable]] <- data.frame(variable = variable,
+      valor = c(catalogos[[variable]], "Otra respuesta (pendiente de clasificación)"),
+      significado = c(catalogos[[variable]], "Texto fuera del catálogo; conservar para revisión"),
+      frecuencia = multiples[[variable]]$tabla$Frecuencia,
+      origen_categoria = "Catálogo de alternativas e indicadores; no combinaciones de respuestas")
+  } else if (!is.na(indicador)) {
+    categorias_libro[[variable]] <- data.frame(variable = variable, valor = c("0", "1"),
+      significado = c("No seleccionada en respuesta válida", "Seleccionada"),
+      frecuencia = c(sum(x == 0, na.rm = TRUE), sum(x == 1, na.rm = TRUE)),
+      origen_categoria = "Código derivado")
+  } else if (is.numeric(x)) {
+    rango <- if (all(faltante)) "Sin valores observados" else paste(min(x, na.rm = TRUE), "a", max(x, na.rm = TRUE))
+    categorias_libro[[variable]] <- data.frame(variable = variable, valor = rango,
+      significado = "Rango observado; valores numéricos, no códigos de categoría",
+      frecuencia = sum(!faltante), origen_categoria = "Base depurada")
+  } else {
+    valores <- sort(unique(as.character(x[!faltante])))
+    categorias_libro[[variable]] <- data.frame(variable = rep(variable, length(valores)),
+      valor = valores, significado = valores,
+      frecuencia = vapply(valores, function(v) sum(as.character(x) == v, na.rm = TRUE), numeric(1)),
+      origen_categoria = rep("Categoría observada en la base depurada", length(valores)))
+  }
+  if (any(faltante)) {
+    categorias_libro[[variable]] <- bind_rows(categorias_libro[[variable]], data.frame(
+      variable = variable, valor = "NA / celda vacía",
+      significado = if (grepl("^ao_0[2-5]$", variable)) "Consultar la variable de estado: filtro o falta de respuesta" else "Sin dato registrado",
+      frecuencia = sum(faltante), origen_categoria = "Base depurada"))
+  }
+}
+libro_variables <- bind_rows(fichas)
+libro_categorias <- bind_rows(categorias_libro)
+stopifnot(nrow(libro_variables) == ncol(base_docente),
+          !anyNA(libro_variables$pregunta),
+          !anyDuplicated(libro_variables$variable))
+```
+
+## PDF de consulta
+
+Se utiliza el dispositivo PDF de R y `grid`, sin requerir LaTeX. El documento incluye una ficha por variable con pregunta, filtro, regla y categorías o rango observado. Los textos largos continúan en la página siguiente; no se recortan las categorías. La frecuencia es de personas, y en preguntas múltiples las categorías pueden superar el total en conjunto.
+
+```{r funcion-pdf-codigos}
+generar_pdf_codigos <- function(ruta, variables, categorias) {
+  if (!capabilities("cairo")) stop("Esta instalación de R requiere soporte Cairo para generar el PDF con tildes.")
+  grDevices::cairo_pdf(ruta, width = 8.27, height = 11.69, family = "sans")
+  on.exit(grDevices::dev.off(), add = TRUE)
+  pagina <- 0L
+  y <- 0.9
+  nueva_pagina <- function() {
+    grid::grid.newpage()
+    pagina <<- pagina + 1L
+    grid::grid.text("ANTROPOLOGÍA UAH | ENCUESTA 2026", x = 0.08, y = 0.96,
+      just = "left", gp = grid::gpar(fontsize = 9, col = "#42566A"))
+    grid::grid.lines(x = c(0.08, 0.92), y = c(0.94, 0.94),
+      gp = grid::gpar(col = "#CDD5DD"))
+    grid::grid.text(paste("Libro de códigos |", pagina), x = 0.92, y = 0.04,
+      just = "right", gp = grid::gpar(fontsize = 8, col = "#42566A"))
+    y <<- 0.9
+  }
+  escribir <- function(texto, negrita = FALSE, tamano = 10) {
+    lineas <- strwrap(gsub("[[:space:]]+", " ", texto), width = if (negrita) 75 else 96)
+    if (!length(lineas)) return(invisible(NULL))
+    for (linea in lineas) {
+      if (y < 0.09) nueva_pagina()
+      grid::grid.text(linea, x = 0.08, y = y, just = c("left", "top"),
+        gp = grid::gpar(fontsize = tamano, fontface = if (negrita) "bold" else "plain"))
+      y <<- y - 0.018
+    }
+    y <<- y - 0.008
+  }
+  nueva_pagina()
+  escribir("Libro de códigos", TRUE, 20)
+  escribir("Encuesta de Estudiantes de Antropología - Universidad Alberto Hurtado", TRUE, 12)
+  escribir(paste("Edición de trabajo: 2 de diciembre de 2026.", nrow(base_docente),
+                 "casos y", nrow(variables), "variables en la base docente."))
+  escribir("La depuración excluye a quienes no cursan Antropología y conserva la respuesta más reciente por correo entre las elegibles. No se entregan identificadores directos.")
+  escribir("Las categorías simples corresponden a valores observados, no al universo completo de opciones del formulario. En respuestas múltiples se documentan las alternativas identificadas y sus indicadores 0/1. No se recodifican textos a números salvo que se indique expresamente.")
+  escribir("Las respuestas múltiples con selecciones excesivas, contradictorias o abiertas permanecen provisionales. Los porcentajes por alternativa pueden sumar más de 100%. No se construyen índices clínicos ni se infieren diagnósticos.")
+  escribir("AO_02-AO_05 solo corresponden a AO_01 = Sí. NA se exporta como celda vacía; las variables de estado distinguen el filtro de los faltantes.")
+  escribir("Contenido: variables de identificación interna, sociodemográficas, módulos del cuestionario y variables derivadas. Cada ficha utiliza el nombre exacto de la columna de Excel.")
+  for (i in seq_len(nrow(variables))) {
+    v <- variables[i, ]
+    if (y < 0.45 || i == 1L) nueva_pagina()
+    escribir(paste(i, v$variable, sep = ". "), TRUE, 13)
+    escribir(paste("Pregunta:", v$pregunta))
+    escribir(paste("Tipo:", v$tipo, "| Origen:", v$variable_origen))
+    escribir(paste("Universo y filtro:", v$filtro))
+    escribir(paste("Regla:", v$regla))
+    escribir(paste("Casos:", v$casos, "| No vacíos:", v$respuestas_no_vacias, "| Faltantes:", v$faltantes))
+    escribir("Valores y categorías", TRUE)
+    c <- categorias[categorias$variable == v$variable, ]
+    for (j in seq_len(nrow(c))) {
+      texto <- if (c$valor[j] == c$significado[j]) c$valor[j] else paste(c$valor[j], "=", c$significado[j])
+      escribir(paste0(texto, " [n = ", c$frecuencia[j], "]"))
+    }
+    y <- y - 0.025
+  }
+}
+```
+
+## Exportación de los tres archivos
+
+Ejecutar este bloque después de los anteriores. Las salidas se guardan en una carpeta separada y no reemplazan las exportaciones anteriores. Si ya existen archivos con estos nombres, revisarlos antes de generar otra versión.
+
+```{r exportacion-estudiantes}
+carpeta_entrega <- file.path(carpeta_encuesta, "entrega_estudiantes")
+dir.create(carpeta_entrega, recursive = TRUE, showWarnings = FALSE)
+ruta_base <- file.path(carpeta_entrega, "encuesta-antropologia-2026-estudiantes.xlsx")
+ruta_libro <- file.path(carpeta_entrega, "libro-codigos-2026.xlsx")
+ruta_pdf <- file.path(carpeta_entrega, "libro-codigos-2026.pdf")
+stopifnot(!any(file.exists(c(ruta_base, ruta_libro, ruta_pdf))))
+
+# Comprobaciones de entrega.
+stopifnot(!any(c("mail", "mail_clave", "encuestador", "marca_temp") %in% names(base_docente)),
+          !anyDuplicated(base_docente$id_caso),
+          all(base_docente$cursa_antropologia == "Si - continúe la encuesta"))
+for (variable in paste0("ao_0", 2:5)) {
+  stopifnot(all(is.na(base_docente[[variable]][base_docente$ao_01 == "No"])))
+}
+
+wb_base <- createWorkbook()
+addWorksheet(wb_base, "Datos")
+writeDataTable(wb_base, "Datos", base_docente, tableStyle = "TableStyleMedium2")
+freezePane(wb_base, "Datos", firstRow = TRUE)
+setColWidths(wb_base, "Datos", cols = seq_len(ncol(base_docente)), widths = 20)
+saveWorkbook(wb_base, ruta_base, overwrite = FALSE)
+
+notas_libro <- data.frame(
+  tema = c("Fuente", "Casos", "Categorías", "Múltiples", "Filtros", "Valores vacíos"),
+  descripcion = c("Encuesta Estudiantes Antropología 2026 (respuestas).xlsx",
+    paste(nrow(base_docente), "casos elegibles sin duplicados por correo"),
+    "Valores observados; no constituyen el catálogo exhaustivo del formulario",
+    "Indicadores provisionales; revisar selecciones excesivas, exclusivas y abiertas",
+    "AO_02-AO_05 solo si AO_01 = Sí; consultar variables de estado",
+    "NA se entrega como celda vacía; no equivale a cero")
+)
+hojas_libro <- list(Orientaciones = notas_libro, Variables = libro_variables,
+                    Categorias = libro_categorias, Control_casos = control_casos)
+wb_libro <- createWorkbook()
+for (hoja in names(hojas_libro)) {
+  addWorksheet(wb_libro, hoja)
+  writeDataTable(wb_libro, hoja, hojas_libro[[hoja]], tableStyle = "TableStyleMedium2")
+  freezePane(wb_libro, hoja, firstRow = TRUE)
+  setColWidths(wb_libro, hoja, cols = seq_len(ncol(hojas_libro[[hoja]])), widths = 24)
+}
+setColWidths(wb_libro, "Variables", cols = c(3, 5, 6), widths = c(70, 50, 70))
+setColWidths(wb_libro, "Categorias", cols = c(2, 3, 5), widths = c(65, 65, 55))
+setColWidths(wb_libro, "Orientaciones", cols = 2, widths = 90)
+for (hoja in names(hojas_libro)) {
+  estilo <- createStyle(wrapText = TRUE, valign = "top")
+  addStyle(wb_libro, hoja, estilo, rows = 2:(nrow(hojas_libro[[hoja]]) + 1),
+           cols = seq_len(ncol(hojas_libro[[hoja]])), gridExpand = TRUE)
+  anchos <- rep(24, ncol(hojas_libro[[hoja]]))
+  if (hoja == "Variables") anchos[c(3, 5, 6)] <- c(70, 50, 70)
+  if (hoja == "Categorias") anchos[c(2, 3, 5)] <- c(65, 65, 55)
+  if (hoja == "Orientaciones") anchos[2] <- 90
+  altos <- apply(hojas_libro[[hoja]], 1, function(fila) {
+    min(400, max(30, max(ceiling(nchar(as.character(fila)) / (anchos * 0.85)), na.rm = TRUE) * 15 + 10))
+  })
+  setRowHeights(wb_libro, hoja, rows = 2:(nrow(hojas_libro[[hoja]]) + 1), heights = altos)
+}
+saveWorkbook(wb_libro, ruta_libro, overwrite = FALSE)
+generar_pdf_codigos(ruta_pdf, libro_variables, libro_categorias)
+
+ruta_base
+ruta_libro
+ruta_pdf
+```
