@@ -62,31 +62,34 @@
 ---
 ## Encuesta de Estudiantes de Antropología UAH 2026
 
-### Base depurada y libro de códigos
+Esta sección reúne los materiales para analizar la encuesta del curso: base depurada, libro de códigos y cuaderno de procesamiento inicial.
 
-Para el análisis del trabajo final, utilicen la **base depurada de 2026** y consulten el libro de códigos antes de seleccionar las variables. La versión disponible contiene **123 casos y 103 variables**, incluidas las variables derivadas y los indicadores de respuesta múltiple.
+### Acceso a los materiales
 
-| Recurso | Contenido | Acceso |
+| Material | Descripción | Acceso |
 | :--- | :--- | :--- |
-| **Base depurada para estudiantes** | Datos para el análisis, sin correos ni nombres de encuestadores. | [Descargar Excel](https://raw.githubusercontent.com/sebastianmunozt/metodoscuanti2/main/encuesta/entrega_estudiantes/encuesta-antropologia-2026-estudiantes.xlsx) |
-| **Libro de códigos en PDF** | Nombre de cada variable, pregunta, categorías o rango observado, filtros y reglas de procesamiento. | [Consultar PDF](encuesta/entrega_estudiantes/libro-codigos-2026.pdf) |
-| **Libro de códigos en Excel** | Diccionario de variables, categorías y control de casos. | [Descargar Excel](https://raw.githubusercontent.com/sebastianmunozt/metodoscuanti2/main/encuesta/entrega_estudiantes/libro-codigos-2026.xlsx) |
+| **Base depurada de la encuesta 2026** | Excel con 123 casos y 104 variables, sin correos ni nombres de encuestadores. | [Descargar base](https://raw.githubusercontent.com/sebastianmunozt/metodoscuanti2/main/encuesta/entrega_estudiantes/encuesta-antropologia-2026-estudiantes.xlsx) |
+| **Libro de códigos — PDF** | Preguntas, nombres de variables, categorías, filtros y reglas de recodificación. | [Consultar libro de códigos](encuesta/entrega_estudiantes/libro-codigos-2026.pdf) |
+| **Libro de códigos — Excel** | Diccionario de variables y categorías, junto con el control de casos. | [Descargar libro de códigos](https://raw.githubusercontent.com/sebastianmunozt/metodoscuanti2/main/encuesta/entrega_estudiantes/libro-codigos-2026.xlsx) |
+| **Google Colab — Procesamientos iniciales** | Tablas y gráficos sociodemográficos, respuestas múltiples y salud mental. | **Pendiente de publicación** |
 
-La depuración excluye a quienes no cursan Antropología y conserva la respuesta más reciente por correo entre los casos elegibles. Las preguntas AO_02–AO_05 corresponden únicamente a quienes declararon participar en apuestas online en AO_01. Las celdas vacías no equivalen a cero; las variables de estado distinguen los vacíos por filtro de las respuestas faltantes.
+### Cómo trabajar con la base
 
-### Procesamientos iniciales en R y Google Colab
+1. Descarguen la **base depurada** y consulten el **libro de códigos** para identificar las variables y sus categorías.
+2. Cuando se publique el Colab, abran el enlace y seleccionen **Archivo → Guardar una copia en Drive**.
+3. Suban el Excel al panel **Archivos** de Colab y ejecuten la lectura de la base y los procesamientos en orden.
 
-[**Abrir el cuaderno de procesamiento en Google Colab**](https://colab.research.google.com/github/sebastianmunozt/metodoscuanti2/blob/main/encuesta/procesamiento_2026_colab.ipynb) · [Descargar cuaderno .ipynb](https://raw.githubusercontent.com/sebastianmunozt/metodoscuanti2/main/encuesta/procesamiento_2026_colab.ipynb)
+El cuaderno presentará tablas y gráficos por pregunta, siguiendo la sintaxis de clases. Incluirá los sociodemográficos seleccionados hasta importancia de métodos cuantitativos; las cuatro respuestas múltiples —intereses profesionales (SD_14), organizaciones (AP_03), razones de no participación política (AP_05) y condiciones de salud mental o neurodesarrollo (SM_02)—; y la situación declarada en SM_01.
 
-El cuaderno comienza con la base ya depurada e incluye la descarga de los datos y de los libros de códigos. Desarrolla tablas y gráficos para:
+Los gráficos mostrarán categorías de **mayor a menor porcentaje**, colores diferenciados y tema minimalista. En las tablas de contingencia se utilizarán **porcentajes por columna**.
 
-- **Sociodemográficas:** desde género y edad hasta importancia de métodos cuantitativos, incluidos los intereses profesionales.
-- **Respuestas múltiples:** intereses profesionales (SD_14), participación en organizaciones (AP_03), razones para no participar políticamente (AP_05) y condiciones declaradas de salud mental o neurodesarrollo (SM_02).
-- **Salud mental:** situación declarada en SM_01 y condiciones declaradas en SM_02, sin inferir diagnósticos ni construir un índice clínico.
+### Criterios de depuración y lectura
 
-**Cómo comenzar:** abran el cuaderno, seleccionen **Archivo → Guardar una copia en Drive** y ejecuten las celdas en orden. La primera sección permite descargar la base y el libro de códigos; también pueden subir los archivos manualmente al panel **Archivos** de Colab.
+La base excluye a quienes no cursan Antropología y conserva la respuesta más reciente por correo entre los casos elegibles. Las últimas cuatro columnas contienen las recodificaciones `edad_r`, `anio_ingreso_r`, `nacionalidad_r` y `clase_social_r`; las respuestas originales se conservan.
 
-En las respuestas múltiples, los porcentajes se calculan sobre personas con respuesta válida y pueden sumar más de 100%. Las selecciones excesivas, contradictorias y abiertas se mantienen señaladas para revisión: sus resultados son provisionales. En las tablas de contingencia se utilizan **porcentajes por columna**. Las categorías simples del libro de códigos corresponden a los valores observados, no necesariamente a todas las opciones del formulario.
+Las preguntas AO_02–AO_05 corresponden únicamente a quienes declararon participar en apuestas online en AO_01. Las celdas vacías no equivalen a cero: las variables de estado distinguen los vacíos por filtro de las respuestas faltantes.
+
+En respuestas múltiples, los porcentajes se calculan sobre personas con respuesta válida y pueden sumar más de 100%. Las selecciones excesivas, contradictorias y abiertas permanecen señaladas para revisión; sus resultados son provisionales. Las categorías simples del libro de códigos son las observadas en la base y no necesariamente todas las opciones del formulario.
 
 ### Instrumentos y materiales de trabajo de campo
 

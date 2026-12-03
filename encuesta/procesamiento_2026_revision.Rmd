@@ -290,7 +290,7 @@ base_docente <- base_docente %>%
       edad >= 30 ~ "30 y más",
       TRUE ~ NA_character_
     ),
-    ingreso_pandemia = case_when(
+    anio_ingreso_r = case_when(
       anio_ingreso <= 2019 ~ "Pre-pandemia",
       anio_ingreso %in% c(2020, 2021) ~ "Pandemia",
       anio_ingreso >= 2022 ~ "Post-pandemia",
@@ -299,7 +299,7 @@ base_docente <- base_docente %>%
   )
 
 table(base_docente$edad_r, useNA = "ifany")
-table(base_docente$ingreso_pandemia, useNA = "ifany")
+table(base_docente$anio_ingreso_r, useNA = "ifany")
 ```
 
 La clasificación del ingreso es una agrupación histórica del año de entrada, no una medición de exposición individual a la pandemia.
@@ -317,8 +317,8 @@ base_docente <- base_docente %>%
     nacionalidad_limpia = tolower(nacionalidad_limpia),
     nacionalidad_limpia = gsub(" ", "_", nacionalidad_limpia),
     nacionalidad_r = case_when(
-      nacionalidad_limpia == "chilena" ~ "Chilena",
-      nacionalidad_limpia %in% c("peruana", "colombiana") ~ "Otra nacionalidad",
+      nacionalidad_limpia == "chilena" ~ "chileno",
+      nacionalidad_limpia %in% c("peruana", "colombiana") ~ "otro",
       TRUE ~ nacionalidad_limpia
     )
   )
@@ -610,6 +610,50 @@ Los archivos no contienen correos, nombres de encuestadores ni marcas temporales
 
 La base se considera **depurada en casos, identificadores y filtros**, con recodificaciones documentadas. No se presenta como definitivamente resuelta en todas las respuestas abiertas o contradictorias.
 
+## Recodificaciones finales para la base docente
+
+Se conservan las respuestas originales. Las cuatro variables nuevas se colocan como **últimas cuatro columnas**, en este orden: `edad_r`, `anio_ingreso_r`, `nacionalidad_r` y `clase_social_r`. Si ya existen, se reconstruyen para evitar duplicarlas. `ingreso_pandemia` se reemplaza por el nombre descriptivo `anio_ingreso_r`.
+
+Las edades se agrupan como en el script de 2025. La nacionalidad utiliza las categorías observadas; una categoría nueva no reconocida queda como NA para revisión, no se asigna automáticamente.
+
+```{r recodificaciones-finales}
+base_docente <- base_docente %>%
+  select(-any_of(c("edad_r", "anio_ingreso_r", "ingreso_pandemia", "nacionalidad_r", "clase_social_r"))) %>%
+  mutate(
+    edad_r = case_when(
+      edad %in% c(18, 19, 20) ~ "18-20",
+      edad %in% c(21, 22, 23) ~ "21-23",
+      edad %in% c(24, 25, 26, 27, 28, 29) ~ "24-29",
+      edad >= 30 ~ "30 y más",
+      TRUE ~ NA_character_
+    ),
+    anio_ingreso_r = case_when(
+      anio_ingreso <= 2019 ~ "Pre-pandemia",
+      anio_ingreso %in% c(2020, 2021) ~ "Pandemia",
+      anio_ingreso >= 2022 ~ "Post-pandemia",
+      TRUE ~ NA_character_
+    ),
+    nacionalidad_r = case_when(
+      nacionalidad %in% c("Chilena", "chilena", "Chileno", "chileno") ~ "chileno",
+      nacionalidad %in% c("Peruana", "peruana", "colombiana", "Colombiana") ~ "otro",
+      TRUE ~ NA_character_
+    ),
+    clase_social_r = case_when(
+      clase_social %in% c("Clase baja", "Clase media baja") ~ "Clase baja y media baja",
+      clase_social == "Clase media" ~ "Clase media",
+      clase_social %in% c("Clase media alta", "Clase alta") ~ "Clase media alta y alta",
+      TRUE ~ NA_character_
+    )
+  )
+
+# Comprobar cada correspondencia con las respuestas originales.
+table(base_docente$edad, base_docente$edad_r, useNA = "ifany")
+table(base_docente$anio_ingreso, base_docente$anio_ingreso_r, useNA = "ifany")
+table(base_docente$nacionalidad, base_docente$nacionalidad_r, useNA = "ifany")
+table(base_docente$clase_social, base_docente$clase_social_r, useNA = "ifany")
+tail(names(base_docente), 4)
+```
+
 ## Construcción del libro de códigos
 
 ```{r construir-libro-codigos}
@@ -617,12 +661,13 @@ reglas_derivadas <- c(
   id_caso = "Número de fila de la respuesta original, sin encabezado. Identificador interno, no ponderador.",
   id_encuestador = "Código por orden alfabético del encuestador; no se entrega la equivalencia con nombres.",
   edad_r = "18-20, 21-23, 24-29 y 30 y más; otras edades o faltantes: NA.",
-  ingreso_pandemia = "Año de ingreso hasta 2019: Pre-pandemia; 2020-2021: Pandemia; desde 2022: Post-pandemia.",
+  anio_ingreso_r = "Año de ingreso hasta 2019: Pre-pandemia; 2020-2021: Pandemia; desde 2022: Post-pandemia.",
   nacionalidad_limpia = "Nacionalidad sin tildes, en minúsculas y con espacios sustituidos por guion bajo.",
-  nacionalidad_r = "Chilena y otra nacionalidad para las categorías identificadas; se conservan categorías no reconocidas."
+  nacionalidad_r = "chileno para nacionalidad chilena; otro para peruana y colombiana observadas; categorías nuevas o faltantes: NA.",
+  clase_social_r = "Clase baja y media baja; Clase media; Clase media alta y alta. Se conserva clase_social original."
 )
-fuentes_derivadas <- c(edad_r = "edad", ingreso_pandemia = "anio_ingreso",
-                       nacionalidad_limpia = "nacionalidad", nacionalidad_r = "nacionalidad")
+fuentes_derivadas <- c(edad_r = "edad", anio_ingreso_r = "anio_ingreso",
+                       nacionalidad_limpia = "nacionalidad", nacionalidad_r = "nacionalidad", clase_social_r = "clase_social")
 
 fichas <- list()
 categorias_libro <- list()
@@ -777,7 +822,11 @@ dir.create(carpeta_entrega, recursive = TRUE, showWarnings = FALSE)
 ruta_base <- file.path(carpeta_entrega, "encuesta-antropologia-2026-estudiantes.xlsx")
 ruta_libro <- file.path(carpeta_entrega, "libro-codigos-2026.xlsx")
 ruta_pdf <- file.path(carpeta_entrega, "libro-codigos-2026.pdf")
-stopifnot(!any(file.exists(c(ruta_base, ruta_libro, ruta_pdf))))
+# Cambiar a TRUE solo para actualizar las exportaciones existentes.
+reemplazar_exportaciones <- FALSE
+if (!reemplazar_exportaciones) {
+  stopifnot(!any(file.exists(c(ruta_base, ruta_libro, ruta_pdf))))
+}
 
 # Comprobaciones de entrega.
 stopifnot(!any(c("mail", "mail_clave", "encuestador", "marca_temp") %in% names(base_docente)),
@@ -792,7 +841,7 @@ addWorksheet(wb_base, "Datos")
 writeDataTable(wb_base, "Datos", base_docente, tableStyle = "TableStyleMedium2")
 freezePane(wb_base, "Datos", firstRow = TRUE)
 setColWidths(wb_base, "Datos", cols = seq_len(ncol(base_docente)), widths = 20)
-saveWorkbook(wb_base, ruta_base, overwrite = FALSE)
+saveWorkbook(wb_base, ruta_base, overwrite = reemplazar_exportaciones)
 
 notas_libro <- data.frame(
   tema = c("Fuente", "Casos", "Categorías", "Múltiples", "Filtros", "Valores vacíos"),
@@ -828,7 +877,7 @@ for (hoja in names(hojas_libro)) {
   })
   setRowHeights(wb_libro, hoja, rows = 2:(nrow(hojas_libro[[hoja]]) + 1), heights = altos)
 }
-saveWorkbook(wb_libro, ruta_libro, overwrite = FALSE)
+saveWorkbook(wb_libro, ruta_libro, overwrite = reemplazar_exportaciones)
 generar_pdf_codigos(ruta_pdf, libro_variables, libro_categorias)
 
 ruta_base
