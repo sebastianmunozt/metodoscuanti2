@@ -54,7 +54,7 @@
 | 1️⃣2️⃣ | 🗓️ Martes 1 de diciembre | Repaso y presentación de experiencias en investigación cuantitativa | [💻 GColab-RepasoGeneral](https://colab.research.google.com/drive/1LwyW2Y7iMB1Q4LAM_eFRy7fO4DZI5HRP?pli=1) · [💻 Ensayo resuelto](https://colab.research.google.com/drive/1Dp2WmWCwM8YU3NLNugamavtnxfhhBqFp?usp=sharing) · [💻 Ensayo no resuelto](https://colab.research.google.com/drive/1D9CSvmBQLMuqmDF0djuqR0ocvIlwh1WR?usp=sharing) | ⏳ Pendiente |
 | ⛔ | 🗓️ Martes 8 de diciembre | **Feriado: no hay clases.** La evaluación individual II y las pruebas recuperativas se realizarán el 15 de diciembre. | – | – |
 | 1️⃣3️⃣ | 🗓️ Martes 15 de diciembre | **📝 Evaluación individual II** · **Pruebas recuperativas** | – | ⏳ Pendiente |
-| 📢 | 🗓️ Jueves 17 de diciembre | **Entrega grupal final:** envío del trabajo y de un video de presentación. | – | – |
+| 📢 | 🗓️ Jueves 17 de diciembre | **Entrega grupal final:** envío del cuaderno de Colab y del video de presentación. | [Rúbrica del trabajo final (PDF)](evaluaciones/trabajos/trabajo_final/rubrica_trabajo_final_2026.pdf) | – |
 
 
 
@@ -173,6 +173,17 @@ En el siguiente [`[Forms]`](https://docs.google.com/forms/d/e/1FAIpQLSeOSQzUZzt2
 
 ---
 ## Evaluaciones y Tareas
+
+### Trabajo final 2026
+
+[Rúbrica del trabajo final (PDF)](evaluaciones/trabajos/trabajo_final/rubrica_trabajo_final_2026.pdf)
+
+**Entrega: jueves 17 de diciembre de 2026.** El trabajo es grupal y comprende el **cuaderno de Google Colab con interpretaciones escritas (60 puntos)** y un **video de 8 a 10 minutos (40 puntos)**. Todos los integrantes deben presentar una parte sustantiva; la evaluación es grupal. No se solicita informe escrito.
+
+Un integrante debe enviar un único correo a **semunoz@uahurtado.cl** y **franroco21@gmail.com**, adjuntando el archivo `.ipynb` e incluyendo los nombres de los integrantes y los enlaces al Colab y al video. Revisen en la rúbrica los requisitos, criterios de evaluación y permisos de acceso.
+
+### Calendario de evaluaciones
+
 
 | 📑 Evaluación/Tarea              | 📚 Contenido                                    | 📆 Entrega        |
 |-------------------------------|----------------------------------------------|----------------|
