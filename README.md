@@ -71,17 +71,17 @@ Esta sección reúne los materiales para analizar la encuesta del curso: base de
 | **Base depurada de la encuesta 2026** | Excel con 123 casos y 104 variables, sin correos ni nombres de encuestadores. | [Descargar base](https://raw.githubusercontent.com/sebastianmunozt/metodoscuanti2/main/encuesta/entrega_estudiantes/encuesta-antropologia-2026-estudiantes.xlsx) |
 | **Libro de códigos — PDF** | Preguntas, nombres de variables, categorías, filtros y reglas de recodificación. | [Consultar libro de códigos](encuesta/entrega_estudiantes/libro-codigos-2026.pdf) |
 | **Libro de códigos — Excel** | Diccionario de variables y categorías, junto con el control de casos. | [Descargar libro de códigos](https://raw.githubusercontent.com/sebastianmunozt/metodoscuanti2/main/encuesta/entrega_estudiantes/libro-codigos-2026.xlsx) |
-| **Google Colab — Procesamientos iniciales** | Tablas y gráficos sociodemográficos, respuestas múltiples y salud mental. | **Pendiente de publicación** |
+| **Google Colab — Procesamientos iniciales** | Tablas y gráficos sociodemográficos, respuestas múltiples y salud mental. | [Abrir en Google Colab](https://colab.research.google.com/drive/1y2DJPh5d5B51g_zqbwQA0oD-pszC7-Or?usp=sharing) |
 
 ### Cómo trabajar con la base
 
 1. Descarguen la **base depurada** y consulten el **libro de códigos** para identificar las variables y sus categorías.
-2. Cuando se publique el Colab, abran el enlace y seleccionen **Archivo → Guardar una copia en Drive**.
+2. Abran el enlace del Colab y seleccionen **Archivo → Guardar una copia en Drive**.
 3. Suban el Excel al panel **Archivos** de Colab y ejecuten la lectura de la base y los procesamientos en orden.
 
-El cuaderno presentará tablas y gráficos por pregunta, siguiendo la sintaxis de clases. Incluirá los sociodemográficos seleccionados hasta importancia de métodos cuantitativos; las cuatro respuestas múltiples —intereses profesionales (SD_14), organizaciones (AP_03), razones de no participación política (AP_05) y condiciones de salud mental o neurodesarrollo (SM_02)—; y la situación declarada en SM_01.
+El cuaderno presenta tablas y gráficos por pregunta, siguiendo la sintaxis de clases. Incluye los sociodemográficos seleccionados hasta importancia de métodos cuantitativos; las cuatro respuestas múltiples —intereses profesionales (SD_14), organizaciones (AP_03), razones de no participación política (AP_05) y condiciones de salud mental o neurodesarrollo (SM_02)—; y la situación declarada en SM_01.
 
-Los gráficos mostrarán categorías de **mayor a menor porcentaje**, colores diferenciados y tema minimalista. En las tablas de contingencia se utilizarán **porcentajes por columna**.
+Los gráficos muestran categorías de **mayor a menor porcentaje**, colores diferenciados y tema minimalista. En las tablas de contingencia se utilizan **porcentajes por columna**.
 
 ### Criterios de depuración y lectura
 
