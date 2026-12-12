@@ -21,6 +21,25 @@
 
 ---
 
+## Prueba
+
+<p align="center">
+  <img src="imagenes/evaluacion_final/doctor_doom_horizontal.jpg" alt="Doctor Doom — Socrative" width="800">
+  <br>
+  <strong>Socrative</strong>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="imagenes/evaluacion_final/tarjeta_prueba_a.svg" alt="Prueba A — Cyclops, X-Men" width="400"></td>
+    <td width="50%" align="center"><img src="imagenes/evaluacion_final/tarjeta_prueba_b.svg" alt="Prueba B — Thor y Capitán América, Avengers" width="400"></td>
+  </tr>
+</table>
+
+Enlaces de acceso pendientes.
+
+---
+
 ## **Documentos del Curso**
 📂 **Descarga el programa y la programación del curso:**
 - 📄 [**Programa**](https://github.com/sebastianmunozt/metodoscuanti2/raw/refs/heads/main/files/programa_2026.pdf)

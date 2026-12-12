@@ -1,0 +1,60 @@
+﻿VERSIÓN C - GUÍA DOCENTE PARA CARGAR EN SOCRATIVE
+Cinco preguntas de opción múltiple. Una respuesta correcta por pregunta.
+1 punto por pregunta. No se requieren cálculos ni ejecución de R.
+Todos los datos son ficticios. Esta guía incluye las respuestas: no distribuir.
+Cargue una imagen principal por pregunta. Todas las alternativas se escriben como texto, también las condiciones de R de la pregunta 2.
+Copie el contenido de cada alternativa en su casilla de Socrative; no adjunte imágenes a las alternativas.
+
+PREGUNTA 1
+Observe la tabla de la imagen. ¿Cuál es la interpretación correcta?
+IMAGEN PRINCIPAL: C_01.png
+ALTERNATIVAS
+A. Trabajan 40 personas.
+B. El 56% de las personas encuestadas trabaja.
+C. El 60% de las personas encuestadas no realiza trabajo remunerado.
+D. La mayoría de las personas encuestadas realiza trabajo remunerado.
+RESPUESTA CORRECTA: C
+
+PREGUNTA 2
+Observe el código de la imagen. ¿Qué condición debe reemplazar el espacio _____?
+IMAGEN PRINCIPAL: C_02.png
+ALTERNATIVAS
+A. edad %in% c(18, 19, 20, 21, 22, 23)
+B. edad %in% c(18, 23)
+C. edad >= 18
+D. edad <= 23
+RESPUESTA CORRECTA: A
+
+PREGUNTA 3
+La tabla presenta porcentajes por columna e incluye una columna Total. Cada grupo tiene 100 casos y el conjunto tiene 200. ¿Cuál es la interpretación correcta?
+IMAGEN PRINCIPAL: C_03.png
+ALTERNATIVAS
+A. Entre quienes usan pantallas todos los días, el 65% trabaja.
+B. Entre quienes trabajan, el 65% usa pantallas todos los días antes de dormir.
+C. El 45% del total de personas encuestadas usa pantallas todos los días.
+D. Entre quienes usan pantallas algunos días o nunca, el 55% no trabaja.
+RESPUESTA CORRECTA: B
+
+PREGUNTA 4
+Se quiere comparar el promedio de horas de sueño entre tres grupos independientes, definidos por su período de ingreso a la carrera. Se cumplen los supuestos de normalidad y homogeneidad de varianzas.
+
+¿Cuál es la prueba pertinente para comparar conjuntamente las tres medias?
+IMAGEN PRINCIPAL: C_04.png
+ALTERNATIVAS
+A. Test exacto de Fisher.
+B. Chi-cuadrado de independencia.
+C. Correlación de Pearson.
+D. ANOVA de un factor.
+RESPUESTA CORRECTA: D
+
+PREGUNTA 5
+Un ANOVA obtiene p = 0,014, con un nivel de significación de 0,05. H0 establece que las medias de los tres grupos son iguales.
+
+¿Cuál es la conclusión correcta?
+IMAGEN PRINCIPAL: C_05.png
+ALTERNATIVAS
+A. Se rechaza H0: existe evidencia de que al menos una media difiere, pero el resultado no identifica por sí solo entre qué grupos está la diferencia.
+B. No se rechaza H0 porque el valor p es menor que 0,05.
+C. Se demuestra que todos los grupos tienen medias diferentes entre sí.
+D. Se demuestra que el período de ingreso causa diferencias en las horas de sueño.
+RESPUESTA CORRECTA: A

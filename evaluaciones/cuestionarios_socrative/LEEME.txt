@@ -1,0 +1,26 @@
+﻿MATERIALES PARA SOCRATIVE
+
+Tres versiones de cinco preguntas cada una. Una respuesta correcta por pregunta.
+Cada pregunta vale 1 punto. No se requieren cálculos ni ejecución de R.
+
+IMÁGENES
+Cada versión tiene cinco imágenes principales (01 a 05), solo para el enunciado
+o material de apoyo de cada pregunta: tablas, código de R y escenarios.
+Adjunte cada imagen en el panel de imagen de la pregunta en Socrative.
+
+ALTERNATIVAS
+Las cuatro alternativas se ingresan exclusivamente como texto.
+Esto también se aplica a las condiciones de R de la pregunta 2.
+No hay imágenes para las alternativas.
+
+GUÍAS DOCENTES
+Cada carpeta incluye pregunta, alternativas y respuesta correcta para copiar.
+Las guías y la pauta contienen soluciones: no distribuir a estudiantes.
+Las imágenes no contienen soluciones.
+
+Las tablas de contingencia muestran porcentajes por columna. Datos ficticios.
+Descomprima el ZIP antes de subir las imágenes. Este paquete se carga manualmente
+mediante el editor de Socrative; no es una importación automática.
+
+Las tablas de la pregunta 3 incluyen una columna Total con la distribución
+porcentual del conjunto. Cada grupo ficticio tiene 100 casos (200 en total).

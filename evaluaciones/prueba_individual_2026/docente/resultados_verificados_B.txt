@@ -1,0 +1,18 @@
+Versión B con edad preparada - validación local en R
+14,25 puntos. 123 casos originales; 118 casos válidos para el cruce.
+Variables originales conservadas sin cambios; 5 edades excluidas del cruce.
+Tabla 2 x 2 sin márgenes para la prueba; tabla porcentual con columna Total.
+                            edad_prueba
+ansiedad_prueba              18 a 23 años 24 a 29 años
+  Ansiedad alta                        37           18
+  Ansiedad baja o intermedia           41           22
+                            edad_prueba
+ansiedad_prueba              18 a 23 años 24 a 29 años   Sum
+  Ansiedad alta                     47.44        45.00 46.61
+  Ansiedad baja o intermedia        52.56        55.00 53.39
+
+	Pearson's Chi-squared test
+
+data:  tabla_freq
+X-squared = 0.063045, df = 1, p-value = 0.8017
+

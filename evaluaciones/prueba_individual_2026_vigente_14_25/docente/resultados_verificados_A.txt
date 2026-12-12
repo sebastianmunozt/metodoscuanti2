@@ -1,0 +1,18 @@
+Versión A con edad preparada - validación local en R
+14,25 puntos. 123 casos originales; 118 casos válidos para el cruce.
+Variables originales conservadas sin cambios; 5 edades excluidas del cruce.
+Tabla 2 x 2 sin márgenes para la prueba; tabla porcentual con columna Total.
+                             edad_prueba
+comodidad_prueba              18 a 23 años 24 a 29 años
+  Comodidad alta                        34           14
+  Comodidad baja o intermedia           44           26
+                             edad_prueba
+comodidad_prueba              18 a 23 años 24 a 29 años   Sum
+  Comodidad alta                     43.59        35.00 40.68
+  Comodidad baja o intermedia        56.41        65.00 59.32
+
+	Pearson's Chi-squared test
+
+data:  tabla_freq
+X-squared = 0.80846, df = 1, p-value = 0.3686
+
