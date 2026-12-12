@@ -24,19 +24,19 @@
 ## Prueba
 
 <p align="center">
-  <img src="imagenes/evaluacion_final/doctor_doom_horizontal.jpg" alt="Doctor Doom — Socrative" width="800">
+  <a href="https://b.socrative.com/login/student/"><img src="imagenes/evaluacion_final/doctor_doom_horizontal.jpg" alt="Doctor Doom — ingresar a Socrative Student" width="800"></a>
   <br>
-  <strong>Socrative</strong>
+  <strong>Entren a la sala CUANTI1 y escriban su nombre.</strong>
 </p>
 
 <table>
   <tr>
-    <td width="50%" align="center"><img src="imagenes/evaluacion_final/tarjeta_prueba_a.svg" alt="Prueba A — Cyclops, X-Men" width="400"></td>
-    <td width="50%" align="center"><img src="imagenes/evaluacion_final/tarjeta_prueba_b.svg" alt="Prueba B — Thor y Capitán América, Avengers" width="400"></td>
+    <td width="50%" align="center"><a href="https://colab.research.google.com/drive/1LwyW2Y7iMB1Q4LAM_eFRy7fO4DZI5HRP?pli=1"><img src="imagenes/evaluacion_final/tarjeta_prueba_a.svg" alt="Prueba A — Cyclops, X-Men" width="400"></a></td>
+    <td width="50%" align="center"><a href="https://colab.research.google.com/drive/1LwyW2Y7iMB1Q4LAM_eFRy7fO4DZI5HRP?pli=1"><img src="imagenes/evaluacion_final/tarjeta_prueba_b.svg" alt="Prueba B — Thor y Capitán América, Avengers" width="400"></a></td>
   </tr>
 </table>
 
-Enlaces de acceso pendientes.
+> **Advertencia:** por ahora, ambas tarjetas abren el Colab de repaso utilizado en clases. Los enlaces cambiarán para acceder a las versiones de la prueba.
 
 ---
 
