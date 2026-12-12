@@ -31,12 +31,12 @@
 
 <table>
   <tr>
-    <td width="50%" align="center"><a href="https://colab.research.google.com/drive/1LwyW2Y7iMB1Q4LAM_eFRy7fO4DZI5HRP?pli=1"><img src="imagenes/evaluacion_final/tarjeta_prueba_a.svg" alt="Prueba A — Cyclops, X-Men" width="400"></a></td>
-    <td width="50%" align="center"><a href="https://colab.research.google.com/drive/1LwyW2Y7iMB1Q4LAM_eFRy7fO4DZI5HRP?pli=1"><img src="imagenes/evaluacion_final/tarjeta_prueba_b.svg" alt="Prueba B — Thor y Capitán América, Avengers" width="400"></a></td>
+    <td width="50%" align="center"><a href="https://colab.research.google.com/drive/1D9CSvmBQLMuqmDF0djuqR0ocvIlwh1WR?usp=sharing"><img src="imagenes/evaluacion_final/tarjeta_prueba_a.svg" alt="Prueba A — Cyclops, X-Men" width="400"></a></td>
+    <td width="50%" align="center"><a href="https://colab.research.google.com/drive/1D9CSvmBQLMuqmDF0djuqR0ocvIlwh1WR?usp=sharing"><img src="imagenes/evaluacion_final/tarjeta_prueba_b.svg" alt="Prueba B — Thor y Capitán América, Avengers" width="400"></a></td>
   </tr>
 </table>
 
-> **Advertencia:** por ahora, ambas tarjetas abren el Colab de repaso utilizado en clases. Los enlaces cambiarán para acceder a las versiones de la prueba.
+> **Advertencia:** por ahora, ambas tarjetas abren el ensayo no resuelto utilizado en clases. Los enlaces cambiarán para acceder a las versiones de la prueba.
 
 ---
 
