@@ -1,0 +1,35 @@
+﻿PAUTA DOCENTE - EVALUACIÓN INDIVIDUAL II 2026
+
+Dos versiones equivalentes: A y B. 14,25 puntos por versión, como el ensayo.
+Versión A: pertenencia universitaria (PI_05), comodidad (PI_04) y edad.
+Versión B: relaciones significativas (PI_06), ansiedad en trayectos (MT_05) y edad.
+En ambas, la afirmación se agrupa en acuerdo, neutral y desacuerdo; la escala
+numérica se agrupa en 4-5 y 1-3; edad en 18-23 y 24-29, excluyendo otras edades.
+
+Las funciones y estructuras corresponden al ensayo. No se exigen respuestas
+múltiples, índices ni técnicas que el ensayo no incluye. Los patrones de datos
+de las dos versiones son diferentes, pero la estructura y los puntajes coinciden.
+
+Distribución de puntos con edad preparada:
+1 (descarga y paquetes): apoyo sin puntaje; 2 (importación): 2;
+3.1 (glimpse): 0,25; 3.2 (casos y variables): 0,5;
+4 (limpieza): 1,5; 5 (recodificación): 2;
+6 (frecuencias): 2; 7 (barras): 2;
+8 (contingencia): 1; 9 (hipótesis): 1;
+10 (elección de prueba): 0,5; 11 (aplicación): 0,5; 12 (interpretación): 1.
+Total: 14,25.
+Se conserva la importación del Excel como ejercicio evaluado.
+La carga de paquetes, las comprobaciones, la segunda variable y la edad son apoyo completo.
+La edad se agrupa en 18-23 y 24-29, con otras edades como NA; no se evalúa su recodificación.
+
+Aceptar soluciones equivalentes, siempre que respeten la consigna.
+Para el cruce: segunda variable en filas y edad en columnas; margin = 2.
+No aceptar porcentajes ni márgenes como entrada de chisq.test/fisher.test.
+Las tablas tienen todas sus esperadas mayores que 5. Fisher también es válido
+si se justifica y se interpreta su propio valor p, que será distinto al de Pearson.
+Las dos soluciones con chi-cuadrado sin Yates no rechazan H0 a alfa = 0,05.
+No exigir significación estadística para otorgar el puntaje.
+
+La base incluye columnas ya recodificadas; los ejercicios exigen crear variables
+con nombres nuevos. No sustituir las respuestas por esas columnas preexistentes.
+Las pautas resueltas y los resultados verificados son solo para el equipo docente.

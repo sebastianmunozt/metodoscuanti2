@@ -21,6 +21,39 @@
 
 ---
 
+## Prueba
+
+**Dispondrán de dos horas pedagógicas (90 minutos en total) para completar ambas partes de la prueba: Socrative y Google Colab, y realizar el envío de sus archivos.**
+
+Sigan estas instrucciones en orden:
+
+1. **Abran Google Colab.** Verán dos versiones: ingresen únicamente a la que indique el profesor.
+2. **Guarden una copia en su Google Drive**, mediante **Archivo → Guardar una copia en Drive**. Identifiquen el cuaderno con su nombre y apellido.
+3. **Ejecuten la celda de instalación y carga de paquetes.** Comprueben que finalice correctamente. Si aparece un error, avisen al profesor o a la ayudante.
+4. **Mientras se instalan los paquetes, respondan Socrative.** Ingresen a la sala **CUANTI1** e identifíquense con su nombre y apellido.
+5. **Regresen a Colab y carguen la base de datos.** Ejecuten el código de lectura y comprueben que la base esté cargada antes de continuar.
+6. **Desarrollen la prueba en su copia del cuaderno**, incluyendo el código y las interpretaciones solicitadas.
+7. **Al finalizar, guarden los cambios y compartan el cuaderno** con el profesor, **semunoz@uahurtado.cl**, y la ayudante, **franroco21@gmail.com**. Verifiquen que ambos tengan acceso.
+8. **Descarguen la base de datos y envíenla por correo** al profesor, con copia a la ayudante. Incluyan también el enlace a su cuaderno de Colab. En el asunto indiquen: **Prueba individual – Nombre y apellido – Versión A o B**.
+
+
+<p align="center">
+  <a href="https://b.socrative.com/login/student/"><img src="imagenes/evaluacion_final/doctor_doom_horizontal.jpg" alt="Doctor Doom — ingresar a Socrative Student" width="800"></a>
+  <br>
+  <strong>Entren a la sala CUANTI1 y escriban su nombre.</strong>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center"><a href="https://colab.research.google.com/drive/1D9CSvmBQLMuqmDF0djuqR0ocvIlwh1WR?usp=sharing"><img src="imagenes/evaluacion_final/tarjeta_prueba_a.svg" alt="Prueba A — Cyclops, X-Men" width="400"></a></td>
+    <td width="50%" align="center"><a href="https://colab.research.google.com/drive/1D9CSvmBQLMuqmDF0djuqR0ocvIlwh1WR?usp=sharing"><img src="imagenes/evaluacion_final/tarjeta_prueba_b.svg" alt="Prueba B — Thor y Capitán América, Avengers" width="400"></a></td>
+  </tr>
+</table>
+
+> **Advertencia:** por ahora, ambas tarjetas abren el ensayo no resuelto utilizado en clases. Los enlaces cambiarán para acceder a las versiones de la prueba.
+
+---
+
 ## **Documentos del Curso**
 📂 **Descarga el programa y la programación del curso:**
 - 📄 [**Programa**](https://github.com/sebastianmunozt/metodoscuanti2/raw/refs/heads/main/files/programa_2026.pdf)

@@ -1,0 +1,14 @@
+﻿PRUEBAS VIGENTES - EVALUACIÓN INDIVIDUAL II 2026
+
+Puntaje: 14,25 puntos por versión.
+Edad, segunda variable y paquetes preparados como apoyo sin puntaje.
+Sin gráfico de torta ni preguntas independientes de comprobación.
+
+Los dos archivos .ipynb de esta carpeta son las pruebas para estudiantes.
+El ZIP contiene únicamente esos dos cuadernos, listos para subir a Colab.
+
+La subcarpeta docente contiene las pautas resueltas, criterios de corrección
+ y resultados verificados. No compartir esa subcarpeta con estudiantes.
+
+Las versiones anteriores permanecen en evaluaciones/prueba_individual_2026.
+Utilizar los archivos de esta carpeta para evitar confusiones.

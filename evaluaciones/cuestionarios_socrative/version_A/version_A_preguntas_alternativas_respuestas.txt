@@ -1,0 +1,60 @@
+﻿VERSIÓN A - GUÍA DOCENTE PARA CARGAR EN SOCRATIVE
+Cinco preguntas de opción múltiple. Una respuesta correcta por pregunta.
+1 punto por pregunta. No se requieren cálculos ni ejecución de R.
+Todos los datos son ficticios. Esta guía incluye las respuestas: no distribuir.
+Cargue una imagen principal por pregunta. Todas las alternativas se escriben como texto, también las condiciones de R de la pregunta 2.
+Copie el contenido de cada alternativa en su casilla de Socrative; no adjunte imágenes a las alternativas.
+
+PREGUNTA 1
+Observe la tabla de la imagen. ¿Cuál es la interpretación correcta?
+IMAGEN PRINCIPAL: A_01.png
+ALTERNATIVAS
+A. Participan 35 estudiantes en organizaciones.
+B. El 65% de las personas encuestadas no participa en organizaciones.
+C. El 42% de las personas encuestadas participa en organizaciones.
+D. La mayoría de las personas encuestadas participa en organizaciones.
+RESPUESTA CORRECTA: B
+
+PREGUNTA 2
+Observe el código de la imagen. ¿Qué condición debe reemplazar el espacio _____?
+IMAGEN PRINCIPAL: A_02.png
+ALTERNATIVAS
+A. clase_social == "Clase baja"
+B. clase_social != "Clase media"
+C. clase_social %in% c("Clase baja", "Clase media baja")
+D. clase_social %in% c("Clase media", "Clase media alta")
+RESPUESTA CORRECTA: C
+
+PREGUNTA 3
+La tabla presenta porcentajes por columna e incluye una columna Total. Cada grupo tiene 100 casos y el conjunto tiene 200. ¿Cuál es la interpretación correcta?
+IMAGEN PRINCIPAL: A_03.png
+ALTERNATIVAS
+A. Entre quienes ingresaron hasta 2021, el 60% participa en organizaciones.
+B. Entre quienes participan, el 60% ingresó hasta 2021.
+C. El 35% del total de personas encuestadas participa en organizaciones.
+D. Entre quienes no participan, el 65% ingresó desde 2022.
+RESPUESTA CORRECTA: A
+
+PREGUNTA 4
+Se desea estudiar la asociación entre participación en apuestas online (sí/no) y dificultades económicas (sí/no). La tabla es de 2 × 2, las observaciones son independientes y hay frecuencias esperadas menores que 5.
+
+¿Cuál de las siguientes es una prueba exacta apropiada?
+IMAGEN PRINCIPAL: A_04.png
+ALTERNATIVAS
+A. Prueba t de Student.
+B. Correlación de Pearson.
+C. ANOVA.
+D. Test exacto de Fisher.
+RESPUESTA CORRECTA: D
+
+PREGUNTA 5
+Una prueba de asociación obtiene p = 0,032, con un nivel de significación de 0,05. H0 establece que las variables son independientes.
+
+¿Cuál es la conclusión correcta?
+IMAGEN PRINCIPAL: A_05.png
+ALTERNATIVAS
+A. No se rechaza H0 porque el valor p es menor que 0,05.
+B. Se rechaza H0: existe evidencia de asociación, sin que esto demuestre causalidad.
+C. Se demuestra que una variable causa cambios en la otra.
+D. La probabilidad de que H0 sea verdadera es exactamente 3,2%.
+RESPUESTA CORRECTA: B
